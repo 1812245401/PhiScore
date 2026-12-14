@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.phigros.scoreeditor'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId 'com.phigros.scoreeditor'
+        minSdk 26
+        targetSdk 33
+        versionCode 8
+        versionName '1.2.2'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
