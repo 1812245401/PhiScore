@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'PhigrosScoreEditor'
+rootProject.name = 'PhiScore'
 include ':app'

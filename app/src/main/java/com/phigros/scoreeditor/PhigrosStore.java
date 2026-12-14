@@ -100,6 +100,9 @@ final class PhigrosStore {
         if (target == null) {
             throw new IllegalArgumentException("目标成绩已不存在，请刷新后重试。");
         }
+        if (!record.rawValue.equals(target.getTextContent())) {
+            throw new IllegalStateException("这条成绩已变化，请刷新后再编辑。");
+        }
         String updated = replaceCapture(SCORE, target.getTextContent(), String.valueOf(score));
         updated = replaceCapture(ACC, updated, accuracy);
         updated = replaceCapture(FC, updated, fullCombo ? "1" : "0");
@@ -107,12 +110,15 @@ final class PhigrosStore {
     }
 
     void writeEncrypted(Document document, File output) throws Exception {
-        encryptDocument(document);
+        // Encrypt a separate tree so retries cannot double-encrypt the live document.
+        Document copy = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+        copy.appendChild(copy.importNode(document.getDocumentElement(), true));
+        encryptDocument(copy);
         TransformerFactory factory = TransformerFactory.newInstance();
         Transformer transformer = factory.newTransformer();
         transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
         transformer.setOutputProperty(OutputKeys.INDENT, "no");
-        transformer.transform(new DOMSource(document), new StreamResult(output));
+        transformer.transform(new DOMSource(copy), new StreamResult(output));
     }
 
     private void decryptDocument(Document document) {

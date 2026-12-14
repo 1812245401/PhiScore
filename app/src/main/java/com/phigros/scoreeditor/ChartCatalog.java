@@ -112,7 +112,7 @@ final class ChartCatalog {
         return null;
     }
 
-    private static double calculateSongRks(double accuracy, double constant) {
+    static double calculateSongRks(double accuracy, double constant) {
         if (accuracy >= 100.0) {
             return Math.floor(constant * 100.0) / 100.0;
         }

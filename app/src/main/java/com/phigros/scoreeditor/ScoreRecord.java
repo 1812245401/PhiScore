@@ -109,10 +109,11 @@ public final class ScoreRecord {
     }
 
     public String accuracyText() {
-        if (Math.abs(accuracy - Math.rint(accuracy)) < 0.0000001) {
-            return String.format(Locale.US, "%.2f%%", accuracy);
+        String value = String.format(Locale.US, "%.4f", accuracy);
+        while (value.endsWith("0") && value.length() - value.indexOf('.') > 3) {
+            value = value.substring(0, value.length() - 1);
         }
-        return String.format(Locale.US, "%.4f%%", accuracy).replaceAll("0+%$", "%");
+        return value + "%";
     }
 
     public String chartConstantText() {

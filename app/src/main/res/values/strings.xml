@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PhiScore</string>
+    <string name="author_contact">作者 QQ　1812245401</string>
+    <string name="project_label">GitHub　1812245401/PhiScore ↗</string>
+    <string name="project_url" translatable="false">https://github.com/1812245401/PhiScore</string>
 </resources>

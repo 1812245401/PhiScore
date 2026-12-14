@@ -5,13 +5,14 @@ plugins {
 android {
     namespace 'com.phigros.scoreeditor'
     compileSdk 33
+    buildToolsVersion '30.0.3'
 
     defaultConfig {
         applicationId 'com.phigros.scoreeditor'
         minSdk 26
         targetSdk 33
-        versionCode 8
-        versionName '1.2.2'
+        versionCode 13
+        versionName '1.6.1'
     }
 
     buildTypes {
@@ -25,4 +26,8 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.1'
 }

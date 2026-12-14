@@ -1,13 +1,13 @@
 # PhiScore 项目交接说明
 
-## 当前版本与范围
+## 版本与范围
 
 - 应用名：`PhiScore`
 - 包名：`com.phigros.scoreeditor`
-- 当前版本：`1.2.2`，`versionCode 8`
+- 当前版本：`1.6.1`，`versionCode 13`
 - 最低 Android：API 26
 - 测试设备：Xiaomi Pad 7，Android 16 / API 36，KernelSU 3.3.1
-- 最终安装包：`delivery/PhiScore-1.2.2.apk`
+- 最终安装包：[GitHub Releases](https://github.com/1812245401/PhiScore/releases/latest)
 
 功能边界是读取和修改 Phigros 本地成绩中的三个字段：
 
@@ -76,20 +76,20 @@
 - 匹配顺序为原曲目 ID、去掉末尾两个字符、去掉最后一个点后的作者部分，兼容存档键的版本变化。
 - 单曲 RKS：准确率为 100% 时取定数；准确率低于 70% 时为 0；其余为 `定数 × ((准确率 - 55) / 45)²`。
 - 单曲 RKS 向下保留两位小数，Legacy 不参与计算。
-- 用实际解密的 280 条成绩验证，谱面定数匹配结果为 `280 / 280`。
+- 早期版本用实际解密的 280 条成绩验证，谱面定数匹配结果为 `280 / 280`。
 
 ## 构建与验证
 
-Gradle 版本由本机已有工具链提供，项目使用 Android Gradle Plugin `7.0.2`。
+Gradle Wrapper 固定为 7.0.2，项目使用 Android Gradle Plugin `7.0.2`。
 
 ```powershell
-gradle assembleRelease lintRelease
+.\gradlew.bat testDebugUnitTest assembleRelease lintRelease
 ```
 
 验证项：
 
 1. 覆盖安装后顶部显示 `ROOT 可用`。
-2. 能读取约 280 条成绩，列表逐曲显示定数与单曲 RKS。
+2. 能读取设备上已有的成绩，列表逐曲显示定数与单曲 RKS。
 3. 打开一条成绩后能显示定数与单曲 RKS，取消后不写入真实成绩。
 4. 核对 APK 版本、SHA-256 和安装包签名。
 
@@ -105,4 +105,4 @@ gradle assembleRelease lintRelease
 | `app/src/main/assets/difficulty.tsv` | 离线谱面定数数据 |
 | `app/src/main/java/com/phigros/scoreeditor/LiquidBackdropView.java` | 液态玻璃背景绘制 |
 | `README.md` | 面向使用者的说明 |
-| `delivery/` | 最终 APK 与交付说明 |
+| `docs/screenshots/` | 使用模拟数据的界面截图 |

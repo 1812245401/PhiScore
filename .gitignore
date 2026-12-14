@@ -20,3 +20,8 @@ keystore.properties
 .DS_Store
 Thumbs.db
 verification/
+
+# Publish install packages through GitHub Releases
+/delivery/
+*.apk
+*.aab

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#F2F2F7</color>
+    <color name="bg">#F5F7FD</color>
     <color name="surface">#FFFFFF</color>
-    <color name="surface_high">#F2F2F7</color>
+    <color name="surface_high">#F5F7FD</color>
     <color name="stroke">#E5E5EA</color>
     <color name="text_primary">#1C1C1E</color>
     <color name="text_secondary">#8E8E93</color>
-    <color name="accent">#007AFF</color>
+    <color name="accent">#0867CE</color>
     <color name="icon_background">#FFFFFF</color>
     <color name="accent_dark">#E5F0FF</color>
     <color name="success">#34C759</color>

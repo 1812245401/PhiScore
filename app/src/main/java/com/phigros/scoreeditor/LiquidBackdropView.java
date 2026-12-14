@@ -1,103 +1,76 @@
 package com.phigros.scoreeditor;
 
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.LinearGradient;
-import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.RenderEffect;
-import android.graphics.Shader;
-import android.os.Build;
+import android.graphics.*;
 import android.view.View;
 
-/**
- * A calm, hardware-accelerated backdrop made from broad colour fields. Android 12+
- * blurs the fields once at the surface level, which keeps scrolling smooth while
- * giving translucent cards something soft and dimensional to refract.
- */
+/** Reflected studio lights on a swept figure-eight. Draw the rear arc first. */
 final class LiquidBackdropView extends View {
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
-    private Shader baseShader;
-    private Shader blueGlow;
-    private Shader violetGlow;
-    private Shader aquaGlow;
-    private Shader roseGlow;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private Bitmap art;
+    private final boolean header;
+    private final RectF bounds = new RectF();
 
     LiquidBackdropView(Context context) {
+        this(context, false);
+    }
+
+    LiquidBackdropView(Context context, boolean header) {
         super(context);
-        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        if (Build.VERSION.SDK_INT >= 31) {
-            float radius = 44f * getResources().getDisplayMetrics().density;
-            setRenderEffect(RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP));
+        this.header = header;
+    }
+
+    @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+        if (w == 0 || h == 0) return;
+        if (!header) {
+            art = Bitmap.createBitmap(180, 280, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(art);
+            c.drawColor(0xFFF5F7FD);
+            glow(c, 8, 16, 135, 0xFFBFE5FF);
+            glow(c, 143, 23, 111, 0xFFDED9FF);
+            glow(c, 175, 130, 118, 0xFFE2F5FF);
+            glow(c, 5, 215, 120, 0xFFEAE5FF);
+            glow(c, 164, 273, 88, 0xFFD6F6FF);
+        } else {
+            art = Bitmap.createBitmap(960, 400, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(art);
+            c.translate(480, 202);
+            c.rotate(-7);
+            glow(c, -25, 14, 175, 0x334A68B6);
+            int[] ramp = {0xFF536EC9,0xFFB0CCFF,0xFFFFFFFF,0xFFCAFAFF,0xFF68B8FF,
+                0xFF3F62CA,0xFFB1AAFF,0xFFFCE4FF,0xFFFFFFFF,0xFF777BCA};
+            float[] stops = {0,.045f,.09f,.18f,.37f,.6f,.8f,.93f,.97f,1};
+            // One continuous sweep. Cross-section width changes with the twist.
+            paint.setShader(new LinearGradient(0,-1,0,1,ramp,stops,Shader.TileMode.CLAMP));
+            for (int i = 0; i <= 1360; i++) {
+                double t = -Math.PI + 2*Math.PI*i/1360;
+                float x = 333*(float)Math.cos(t), y = 107*(float)Math.sin(2*t);
+                float dx = -333*(float)Math.sin(t), dy = 214*(float)Math.cos(2*t);
+                float angle = (float)Math.toDegrees(Math.atan2(dy, dx));
+                float r = 44 + 17*(float)Math.sin(3*t+.35);
+                c.save();
+                c.translate(x,y);
+                c.rotate(angle);
+                c.scale(1,r);
+                c.drawRect(-2.5f,-1,2.5f,1,paint);
+                c.restore();
+            }
+        }
+        paint.setShader(null);
+        bounds.set(0,0,w,h);
+        if (header) {
+            float size = Math.min(h*2.4f, w*.49f);
+            float mid = w*.52f, y = h*.5f;
+            bounds.set(mid-size/2,y-size/4.8f,mid+size/2,y+size/4.8f);
         }
     }
 
-    @Override
-    protected void onSizeChanged(int width, int height, int oldWidth, int oldHeight) {
-        super.onSizeChanged(width, height, oldWidth, oldHeight);
-        baseShader = new LinearGradient(
-            0f,
-            0f,
-            width,
-            height,
-            new int[]{
-                Color.rgb(250, 252, 255),
-                Color.rgb(238, 245, 252),
-                Color.rgb(247, 244, 251)
-            },
-            new float[]{0f, 0.56f, 1f},
-            Shader.TileMode.CLAMP
-        );
-        blueGlow = radial(width * 0.16f, height * 0.10f, width * 0.58f,
-            Color.argb(104, 74, 165, 255));
-        violetGlow = radial(width * 0.92f, height * 0.28f, width * 0.48f,
-            Color.argb(82, 154, 119, 255));
-        aquaGlow = radial(width * 0.68f, height * 0.84f, width * 0.60f,
-            Color.argb(58, 54, 222, 199));
-        roseGlow = radial(width * 0.06f, height * 0.72f, width * 0.42f,
-            Color.argb(54, 255, 145, 184));
+    private void glow(Canvas c,float x,float y,float r,int color) {
+        paint.setShader(new RadialGradient(x,y,r,color,color & 0xffffff,Shader.TileMode.CLAMP));
+        c.drawCircle(x,y,r,paint);
     }
 
-    private static Shader radial(float centerX, float centerY, float radius, int color) {
-        return new RadialGradient(
-            centerX,
-            centerY,
-            radius,
-            new int[]{color, withAlpha(color, (color >>> 24) / 2), Color.TRANSPARENT},
-            new float[]{0f, 0.52f, 1f},
-            Shader.TileMode.CLAMP
-        );
-    }
-
-    private static int withAlpha(int color, int alpha) {
-        return Color.argb(
-            Math.max(0, Math.min(255, alpha)),
-            Color.red(color),
-            Color.green(color),
-            Color.blue(color)
-        );
-    }
-
-    @Override
-    protected void onDraw(Canvas canvas) {
-        super.onDraw(canvas);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setShader(baseShader);
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), paint);
-
-        paint.setShader(blueGlow);
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), paint);
-        paint.setShader(violetGlow);
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), paint);
-        paint.setShader(aquaGlow);
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), paint);
-        paint.setShader(roseGlow);
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), paint);
-
-        paint.setShader(null);
-        paint.setColor(Color.argb(34, 255, 255, 255));
-        canvas.drawRect(0f, 0f, getWidth(), getHeight(), paint);
+    @Override protected void onDraw(Canvas canvas) {
+        if (art != null) canvas.drawBitmap(art,null,bounds,paint);
     }
 }
